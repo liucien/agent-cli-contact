@@ -19,14 +19,13 @@
 - [设计稿](docs/agent-workflow-blueprint-design.md)
 - [讨论记录](docs/agent-workflow-blocks-idea.md)
 - [待定项建议稿](docs/blueprint-decisions-2026-12-30.md)
+- [技术选型（2026-12-31 定版）](docs/tech-selection.md)：daemon + Web UI 先行、Tauri 后加；React Flow 蓝图 + ELK 一键整理；自研图引擎（Review/测试可反复循环，默认 agent 判定自动循环，用户可豁免发现/中途提交 PR）；首个 agent 适配器 Pi；Skill 为 `SKILL.md` + 最小 frontmatter；插件后置，核心循环先行
 
 ## 待拍板
 
-1. 汇合语义默认是否「全部完成」（建议：任一完成与条件分支做成汇合节点配置，打回循环上限 3 次）
-2. 整步移交接管方式（建议：先确认一句再动手，选段移交直接答）
-3. 首个 GitHub 插件样本（建议：先跑通 PR comment 触发 → 处理 → 发评论回应）
-4. Skill 积木最小格式
-5. 与 Mac 本地 bot 中间件是否合并
+1. 整步移交接管方式（建议：先确认一句再动手，选段移交直接答）
+2. 与 Mac 本地 bot 中间件是否合并
+3. 循环安全阀默认轮数（可配置）
 
 ## 同类开源（2026-12-30 调研）
 

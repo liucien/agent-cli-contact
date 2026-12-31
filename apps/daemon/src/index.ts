@@ -58,6 +58,7 @@ function agentCommand(adapter: string, provider?: string, model?: string): strin
   if (process.env.ACC_AGENT_CMD) return process.env.ACC_AGENT_CMD;
   if (adapter === "claude") return model ? `claude --model ${model}` : "claude";
   if (adapter === "codex") return model ? `codex --model ${model}` : "codex";
+  if (adapter === "copilot") return model ? `copilot --model ${model}` : "copilot";
   const args = ["pi"];
   if (provider) args.push("--provider", provider);
   if (model) args.push("--model", model);
@@ -215,6 +216,12 @@ const server = createServer(async (req, res) => {
       return json(res, 201, workflow.run);
     }
     if (path === "/terminals" && req.method === "GET") return json(res, 200, terminals.list());
+    const bufferMatch = path.match(/^\/terminals\/([^/]+)\/buffer$/);
+    if (bufferMatch && req.method === "GET") {
+      const info = terminals.get(bufferMatch[1]);
+      if (!info) return json(res, 404, { error: "terminal 不存在" });
+      return json(res, 200, { terminal: info, buffer: stripAnsiTail(terminals.buffer(bufferMatch[1]), 8000) });
+    }
     const termMatch = path.match(/^\/terminals\/([^/]+)\/(input|resize|kill)$/);
     if (termMatch && req.method === "POST") {
       const [, termId, action] = termMatch;

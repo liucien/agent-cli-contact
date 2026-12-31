@@ -2,7 +2,8 @@
   "dependencies": {
     "@acc/contracts": "workspace:*",
     "@acc/engine": "workspace:*",
-    "ws": "^8.18.0"
+    "ws": "^8.18.0",
+    "node-pty": "^1.0.0"
   },
   "devDependencies": {
     "@types/node": "^22.10.5",

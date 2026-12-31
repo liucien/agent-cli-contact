@@ -17,6 +17,7 @@ import type {
  */
 
 export interface ExecContext {
+  instanceId: string;
   run: Run;
   node: BlueprintNode;
   round: number;
@@ -145,8 +146,10 @@ export class WorkflowRun {
       round,
       status: "running",
       feedback,
+      terminalId: undefined,
       startedAt: now(),
     };
+    instance.terminalId = instance.id;
     this.instances.push(instance);
     this.opts.onInstance?.(instance);
     this.emit("node.started", { nodeId: node.id, instanceId: instance.id, round });
@@ -159,7 +162,7 @@ export class WorkflowRun {
 
     let result: ExecResult;
     try {
-      result = await this.executor({ run: this.run, node, round, inputs, feedback });
+      result = await this.executor({ instanceId: instance.id, run: this.run, node, round, inputs, feedback });
     } catch (err) {
       instance.status = "failed";
       instance.output = err instanceof Error ? err.message : String(err);

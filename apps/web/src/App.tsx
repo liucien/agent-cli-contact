@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   Background,
   Controls,
@@ -19,6 +19,53 @@ import "@xyflow/react/dist/style.css";
 import { create } from "zustand";
 import type { NodeInstance, WorktreeInfo } from "@acc/contracts";
 import { sampleBlueprint } from "./blueprint";
+import { Terminal } from "@xterm/xterm";
+import { FitAddon } from "@xterm/addon-fit";
+import "@xterm/xterm/css/xterm.css";
+
+/** 节点终端：PTY 接管视图，可看 agent TUI、可直接打字接管 */
+function TerminalView({ terminalId }: { terminalId: string }) {
+  const hostRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!hostRef.current) return;
+    const term = new Terminal({ fontSize: 12, convertEol: true, scrollback: 5000 });
+    const fit = new FitAddon();
+    term.loadAddon(fit);
+    term.open(hostRef.current);
+    fit.fit();
+    const ws = new WebSocket("ws://127.0.0.1:4317");
+    ws.onopen = () => {
+      ws.send(JSON.stringify({ kind: "terminal-attach", terminalId }));
+      ws.send(JSON.stringify({ kind: "terminal-resize", terminalId, cols: term.cols, rows: term.rows }));
+    };
+    ws.onmessage = (event) => {
+      const msg = JSON.parse(event.data as string) as { kind: string; terminalId?: string; data?: string };
+      if (msg.kind === "terminal" && msg.terminalId === terminalId && msg.data) term.write(msg.data);
+      if (msg.kind === "terminal-exit" && msg.terminalId === terminalId) term.write("\r\n[终端已退出]\r\n");
+    };
+    const onData = term.onData((data) => {
+      if (ws.readyState === WebSocket.OPEN) ws.send(JSON.stringify({ kind: "terminal-input", terminalId, data }));
+    });
+    const onResize = () => {
+      fit.fit();
+      if (ws.readyState === WebSocket.OPEN)
+        ws.send(JSON.stringify({ kind: "terminal-resize", terminalId, cols: term.cols, rows: term.rows }));
+    };
+    window.addEventListener("resize", onResize);
+    return () => {
+      window.removeEventListener("resize", onResize);
+      onData.dispose();
+      ws.close();
+      term.dispose();
+    };
+  }, [terminalId]);
+  return (
+    <div
+      ref={hostRef}
+      style={{ height: 320, background: "#000", borderRadius: 8, padding: 6, marginTop: 8 }}
+    />
+  );
+}
 
 const DAEMON = "http://127.0.0.1:4317";
 
@@ -270,7 +317,7 @@ export default function App() {
               position: "absolute",
               right: 16,
               top: 16,
-              width: 340,
+              width: 640,
               maxHeight: "calc(100% - 32px)",
               overflowY: "auto",
               background: "#fff",
@@ -292,6 +339,12 @@ export default function App() {
               插件绑定：{selected.bindings.length === 0 ? "无（插件后置）" : selected.bindings.length}
             </p>
             {selectedInstances.length === 0 && <p style={{ fontSize: 13 }}>尚未运行</p>}
+            {selectedInstances.length > 0 && (
+              <TerminalView
+                key={selectedInstances[selectedInstances.length - 1].id}
+                terminalId={selectedInstances[selectedInstances.length - 1].id}
+              />
+            )}
             {selectedInstances.map((inst) => (
               <div key={inst.id} style={{ borderTop: "1px solid #f3f4f6", paddingTop: 8, marginTop: 8 }}>
                 <div style={{ fontSize: 13, fontWeight: 600 }}>

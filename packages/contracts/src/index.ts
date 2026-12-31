@@ -127,6 +127,8 @@ export interface NodeInstance {
   output?: string;
   verdict?: Verdict;
   feedback?: string;
+  /** PTY 终端会话 id（= instance id），界面据此接管终端 */
+  terminalId?: string;
   startedAt?: string;
   finishedAt?: string;
 }

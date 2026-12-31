@@ -1,0 +1,22 @@
+{
+  "devDependencies": {
+    "typescript": "^5.7.3"
+  },
+  "name": "agent-cli-contact",
+  "packageManager": "pnpm@10.13.1",
+  "private": true,
+  "scripts": {
+    "build": "pnpm -r build",
+    "dev": "pnpm --parallel --filter @acc/daemon --filter @acc/web dev",
+    "dev:daemon": "pnpm --filter @acc/daemon dev",
+    "dev:web": "pnpm --filter @acc/web dev",
+    "test": "pnpm -r test",
+    "typecheck": "pnpm -r typecheck"
+  },
+  "version": "0.1.0",
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "esbuild"
+    ]
+  }
+}

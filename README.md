@@ -21,6 +21,20 @@
 - [待定项建议稿](docs/blueprint-decisions-2026-12-30.md)
 - [技术选型（2026-12-31 定版）](docs/tech-selection.md)：daemon + Web UI 先行、Tauri 后加；React Flow 蓝图 + ELK 一键整理；自研图引擎（Review/测试可反复循环，默认 agent 判定自动循环，用户可豁免发现/中途提交 PR）；首个 agent 适配器 Pi；Skill 为 `SKILL.md` + 最小 frontmatter；插件后置，核心循环先行
 
+## 开发（骨架已搭，2026-12-31）
+
+```bash
+pnpm install
+pnpm dev          # daemon :4317 + Web UI :4318 并行启动
+pnpm typecheck && pnpm test && pnpm build
+```
+
+- `apps/daemon`：本地常驻引擎服务（HTTP + WebSocket，SQLite 存运行/事件/审计，Pi RPC 子进程适配器）
+- `apps/web`：左 worktree、右蓝图（React Flow + ELK 一键整理），节点详情、运行状态、豁免/中途提交入口
+- `packages/contracts`：蓝图/Skill/判定等共享类型与 `SKILL.md` 解析
+- `packages/engine`：自研图执行器（flow/loop 边、每轮新实例、判定自动循环、豁免、中途放行、安全阀）
+- `skills/`：样本 Skill（分析需求/写代码/Review/测试/提交 PR），`SKILL.md` + 最小 frontmatter
+
 ## 待拍板
 
 1. 整步移交接管方式（建议：先确认一句再动手，选段移交直接答）
